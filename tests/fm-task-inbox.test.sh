@@ -411,14 +411,17 @@ test_ring_submits_its_own_stuck_doorbell() {
 }
 
 test_herdr_stuck_doorbell_uses_native_identity_through_ruled_footer() {
-  local dir state rec doorbell fixture
+  local dir state rec doorbell fixture head tail
   dir="$TMP_ROOT/ring-herdr-ruled-footer"
   state="$dir/state"
   mkdir -p "$state"
   rec=$(inbox_lib "$state" fm_task_inbox_write "$state" t1 "please continue")
   doorbell=$(inbox_lib "$state" fm_task_inbox_doorbell_line "$rec")
+  head=${doorbell%% steering inbox,*}
+  tail="steering inbox,${doorbell#* steering inbox,}"
+  [ "$head $tail" = "$doorbell" ] || fail "the wrapped doorbell fixture changed its payload"
   fixture="$dir/capture"
-  printf 'completed output\n─────────────────────── Andrew ─\n❯ %s\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n' "$doorbell" > "$fixture"
+  printf 'completed output\n─────────────────────── Andrew ─\n❯ %s\n  %s\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n' "$head" "$tail" > "$fixture"
   FM_STATE_OVERRIDE="$state" FM_FAKE_CAPTURE="$fixture" FM_EXPECTED="$doorbell" bash -c '
     . "$1"
     . "$2"
@@ -428,7 +431,7 @@ test_herdr_stuck_doorbell_uses_native_identity_through_ruled_footer() {
     fm_task_inbox_composer_holds herdr lab:w1:p2 "$FM_EXPECTED"
   ' _ "$ROOT/bin/fm-task-inbox-lib.sh" "$ROOT/bin/fm-composer-lib.sh" \
     || fail "Herdr native identity did not recover the stuck doorbell above the ruled footer"
-  pass "inbox: Herdr native identity finds its own stuck doorbell above a ruled custom footer"
+  pass "inbox: Herdr native identity finds its own wrapped stuck doorbell above a ruled custom footer"
 }
 
 test_idempotent_write_dedups_exact_body() {

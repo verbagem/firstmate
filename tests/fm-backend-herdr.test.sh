@@ -4269,10 +4269,13 @@ test_composer_state_claude_unbordered_prompt_is_pending() {
 }
 
 test_composer_state_claude_ruled_footer_does_not_hide_prompt() {
-  local dir log resp fb out empty pending
+  local dir log resp fb out empty pending head tail expected
   dir="$TMP_ROOT/composer-claude-ruled-footer"; mkdir -p "$dir/responses"; log="$dir/log"; resp="$dir/responses"; : > "$log"
   empty=$'completed output\n─────────────────────── Andrew ─\n❯\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n'
-  pending=${empty/$'❯\n'/$'❯ queued follow-up\n'}
+  head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
+  tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
+  expected="$head $tail"
+  pending=${empty/$'❯\n'/"❯ $head"$'\n'"  $tail"$'\n'}
   printf '%s' "$empty" > "$resp/1.out"
   printf '{"result":{"agent":{"agent":"claude","agent_status":"done"}}}\n' > "$resp/2.out"
   printf '%s' "$empty" > "$resp/3.out"
@@ -4282,9 +4285,9 @@ test_composer_state_claude_ruled_footer_does_not_hide_prompt() {
   fb=$(make_herdr_fakebin "$dir")
   out=$( PATH="$fb:$PATH" FM_HERDR_LOG="$log" FM_HERDR_RESPONSES="$resp" \
     bash -c '. "$0/bin/backends/herdr.sh"; identity=$(printf "claude\tdone"); printf "%s\n" "$(fm_backend_herdr_composer_state default:w1:p2)"; printf "[%s]\n" "$(fm_backend_herdr_composer_content default:w1:p2 "$identity")"; printf "%s\n" "$(fm_backend_herdr_composer_state default:w1:p2)"; printf "[%s]" "$(fm_backend_herdr_composer_content default:w1:p2 "$identity")"' "$ROOT" )
-  [ "$out" = $'empty\n[]\npending\n[queued follow-up]' ] \
+  [ "$out" = "$(printf 'empty\n[]\npending\n[%s]' "$expected")" ] \
     || fail "Claude identity must keep the independently ruled prompt above a ruled footer, got '$out'"
-  pass "fm_backend_herdr_composer_state/content: a ruled custom footer cannot hide Claude's titled empty or pending prompt"
+  pass "fm_backend_herdr_composer_state/content: a ruled custom footer cannot hide Claude's titled empty or wrapped pending prompt"
 }
 
 # The exact incident shape: a bordered decorative box (claude's own startup
@@ -5087,11 +5090,13 @@ test_send_text_submit_long_literal_submits_when_composer_holds_every_byte() {
 }
 
 test_send_text_submit_claude_titled_composer_above_ruled_footer_is_proven() {
-  local dir log resp fb out enter_count text empty pending
+  local dir log resp fb out enter_count text empty pending head tail
   dir="$TMP_ROOT/submit-titled-ruled-footer"; mkdir -p "$dir/responses"; log="$dir/log"; resp="$dir/responses"; : > "$log"
-  text='resume safely'
+  head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
+  tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
+  text="$head $tail"
   empty=$'completed output\n─────────────────────── Andrew ─\n❯\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n'
-  pending=${empty/$'❯\n'/$'❯ resume safely\n'}
+  pending=${empty/$'❯\n'/"❯ $head"$'\n'"  $tail"$'\n'}
   printf '{"result":{"agent":{"agent_status":"idle"}}}\n' > "$resp/2.out"
   printf '{"result":{"agent":{"agent_status":"working"}}}\n' > "$resp/4.out"
   herdr_submit_claude_prefix "$resp" "$text"
@@ -5100,10 +5105,10 @@ test_send_text_submit_claude_titled_composer_above_ruled_footer_is_proven() {
   fb=$(make_herdr_fakebin "$dir")
   out=$( PATH="$fb:$PATH" FM_HERDR_LOG="$log" FM_HERDR_RESPONSES="$resp" FM_BACKEND_HERDR_SUBMIT_POLLS=1 \
     bash -c '. "$0/bin/backends/herdr.sh"; fm_backend_herdr_send_text_submit default:w1:p2 "$1" 3 0.01 0.01' "$ROOT" "$text" )
-  [ "$out" = empty ] || fail "the titled Claude composer above a ruled footer should prove and submit its payload, got '$out'"
+  [ "$out" = empty ] || fail "the titled Claude composer above a ruled footer should prove and submit its wrapped payload, got '$out'"
   enter_count=$(grep -c $'\x1f''pane'$'\x1f''send-keys'$'\x1f''w1:p2'$'\x1f''enter' "$log")
   [ "$enter_count" -eq 1 ] || fail "the proven payload should be submitted once, sent $enter_count Enter(s)"
-  pass "fm_backend_herdr_send_text_submit: titled Claude payload proof survives a ruled footer"
+  pass "fm_backend_herdr_send_text_submit: titled Claude wrapped payload proof survives a ruled footer"
 }
 
 test_send_text_submit_refuses_enter_when_composer_holds_only_the_suffix() {

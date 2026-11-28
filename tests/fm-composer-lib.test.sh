@@ -1683,14 +1683,19 @@ test_claude_footer_separator_pair_does_not_hide_composer() {
   # row. The bottom-most-pair rule sees that footer as a possible Pi composer,
   # but Claude's native identity disproves it; the independently enclosed `❯`
   # row above remains the composer. No footer wording is part of the proof.
-  local plain titled top empty pending caps claude_done identity want label out
+  local plain titled top empty pending wrapped caps claude_done identity want label out
+  local wrapped_head wrapped_tail doorbell
   caps=$'styled=1\ncursor=0\nidentity=1\nrows=10'
   claude_done=$(printf 'claude\tdone')
   plain='────────────────────────────────'
   titled='─────────────────────── Andrew ─'
+  wrapped_head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
+  wrapped_tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
+  doorbell="$wrapped_head $wrapped_tail"
   for top in "$plain" "$titled"; do
     empty="completed output"$'\n'"$top"$'\n❯\n'"$plain"$'\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'
     pending=${empty/$'❯\n'/$'❯ queued follow-up\n'}
+    wrapped=${empty/$'❯\n'/"❯ $wrapped_head"$'\n'"  $wrapped_tail"$'\n'}
 
     out=$(fm_composer_classify_screen "$caps" "$empty")
     [ "$out" = need-identity ] \
@@ -1704,6 +1709,11 @@ test_claude_footer_separator_pair_does_not_hide_composer() {
     out=$(fm_composer_extract_selected_content "$caps" "$pending" "$claude_done")
     [ "$out" = 'queued follow-up' ] \
       || fail "the queued Claude composer must extract its text, got '$out'"
+    assert_screen "Claude wrapped input above a ruled custom footer" pending \
+      "$caps" "$wrapped" '' "$claude_done"
+    out=$(fm_composer_extract_selected_content "$caps" "$wrapped" "$claude_done")
+    [ "$out" = "$doorbell" ] \
+      || fail "the wrapped Claude composer must extract its full text, got '$out'"
   done
 
   empty="completed output"$'\n'"$plain"$'\n❯\n'"$plain"$'\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'

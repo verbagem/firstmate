@@ -1839,15 +1839,27 @@ _fm_composer_bare_rule_sandwich() {  # <plain-screen> <row>
   _fm_composer_titled_rule_row "$above" "${below//─/ }"
 }
 
-# An adjacent-rule variant used only after native identity disproves the later
-# blank separator pair as this harness's composer. Equal-width plain rules or a
-# width-proven titled top rule prove the earlier bare row.
+# A ruled variant used only after native identity disproves the later blank
+# separator pair as this harness's composer. An adjacent top rule, a closing
+# rule after any contiguous wrapped input, and matching widths prove the earlier
+# bare row.
 _fm_composer_bare_adjacent_rule_sandwich() {  # <plain-screen> <row>
-  local plain=$1 row=$2 above below
+  local plain=$1 row=$2 above below close
   [ "$row" -ge 1 ] || return 1
   above=$(_fm_composer_screen_row "$((row - 1))" "$plain")
-  below=$(_fm_composer_screen_row "$((row + 1))" "$plain")
   fm_composer_normalize_trim_var above
+  close=$((row + 1))
+  while [ "$close" -lt "$FM_COMPOSER_SCAN_PI_OPEN" ]; do
+    below=$(_fm_composer_screen_row "$close" "$plain")
+    fm_composer_normalize_trim_var below
+    _fm_composer_pi_separator_row "$below" && break
+    close=$((close + 1))
+  done
+  [ "$close" -lt "$FM_COMPOSER_SCAN_PI_OPEN" ] || return 1
+  if [ "$close" -gt "$((row + 1))" ]; then
+    _fm_composer_wrap_region_ok "$plain" "$row" "$((close - 1))" || return 1
+  fi
+  below=$(_fm_composer_screen_row "$close" "$plain")
   fm_composer_normalize_trim_var below
   _fm_composer_pi_separator_row "$below" || return 1
   if _fm_composer_pi_separator_row "$above"; then
