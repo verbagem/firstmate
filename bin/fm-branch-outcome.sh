@@ -44,12 +44,15 @@
 #     before the marker existed or switched between Pi and the host, presents
 #     its delivered captain rows again, dated and check-first, until main
 #     acknowledges them. A marker ahead of the read cursor fails closed.
-#   - Outcome index: $STATE/.<task>.branch-outcome-index stores one bounded
-#     cache of the latest outcome's status provenance. The authoritative copy
-#     is in the append-only row. $STATE/.branch-outcome-index-ready is removed
-#     before append and published only after the cache update; processed-init
-#     rebuilds every cache before publishing it, so interruption or upgrade
-#     fails closed without making each drain scan lifetime history.
+#   - Outcome index: for a filename-safe task identifier,
+#     $STATE/.<task>.branch-outcome-index stores one bounded cache of the latest
+#     outcome's status provenance. The authoritative copy is in the append-only
+#     row. Legacy rows whose task is a display label with filename-unsafe
+#     characters remain authoritative history but have no index path;
+#     processed-init keeps them without trying to create their caches.
+#     $STATE/.branch-outcome-index-ready is removed before append and published
+#     only after the cache update, so interruption or upgrade fails closed
+#     without making each drain scan lifetime history.
 #     bin/fm-teardown.sh removes a retired task's cache with its other records,
 #     and append skips the cache for a task that has neither a live meta nor a
 #     status log (the outcome itself is still stored), so the branch's report
@@ -110,11 +113,11 @@
 #     acknowledged can be presented again long after its situation settled.
 #   fm-branch-outcome.sh processed-init [--held-lock]
 #     Validate the read cursor and the processed marker without changing them,
-#     then rebuild the bounded per-task outcome indexes. --held-lock is only
-#     for a descendant of the process holding $STATE/.branch-outcomes.lock
-#     (fm-wake-drain.sh may run its redirected presentation body in a subshell
-#     on Bash 3.2); it skips the nested acquire so drain's bounded lock wait
-#     remains the deadline.
+#     then rebuild the bounded indexes for filename-safe task identifiers.
+#     --held-lock is only for a descendant of the process holding
+#     $STATE/.branch-outcomes.lock (fm-wake-drain.sh may run its redirected
+#     presentation body in a subshell on Bash 3.2); it skips the nested acquire
+#     so drain's bounded lock wait remains the deadline.
 #   fm-branch-outcome.sh list [--recent <n>]
 #     Print the last n records (default 20), read or not.
 #   fm-branch-outcome.sh lookup --seqs <n,...>
