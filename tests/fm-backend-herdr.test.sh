@@ -4272,6 +4272,7 @@ test_composer_state_claude_ruled_footer_does_not_hide_prompt() {
   local dir log resp fb out empty pending head tail expected
   dir="$TMP_ROOT/composer-claude-ruled-footer"; mkdir -p "$dir/responses"; log="$dir/log"; resp="$dir/responses"; : > "$log"
   empty=$'completed output\n─────────────────────── Andrew ─\n❯\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n'
+  # shellcheck disable=SC2016 # The doorbell fixture intentionally contains a literal variable reference.
   head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
   tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
   expected="$head $tail"
@@ -5092,6 +5093,7 @@ test_send_text_submit_long_literal_submits_when_composer_holds_every_byte() {
 test_send_text_submit_claude_titled_composer_above_ruled_footer_is_proven() {
   local dir log resp fb out enter_count text empty pending head tail
   dir="$TMP_ROOT/submit-titled-ruled-footer"; mkdir -p "$dir/responses"; log="$dir/log"; resp="$dir/responses"; : > "$log"
+  # shellcheck disable=SC2016 # The doorbell fixture intentionally contains a literal variable reference.
   head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
   tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
   text="$head $tail"

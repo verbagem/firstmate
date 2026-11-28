@@ -1689,6 +1689,7 @@ test_claude_footer_separator_pair_does_not_hide_composer() {
   claude_done=$(printf 'claude\tdone')
   plain='────────────────────────────────'
   titled='─────────────────────── Andrew ─'
+  # shellcheck disable=SC2016 # The doorbell fixture intentionally contains a literal variable reference.
   wrapped_head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
   wrapped_tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
   doorbell="$wrapped_head $wrapped_tail"
