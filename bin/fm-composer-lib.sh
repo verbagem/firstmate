@@ -1840,6 +1840,40 @@ _fm_composer_bare_rule_sandwich() {  # <plain-screen> <row>
   _fm_composer_titled_rule_row "$above" "${below//─/ }"
 }
 
+# A plain-rule variant used only after native identity disproves the later
+# blank separator pair as this harness's composer. Both adjacent equal-width
+# rules prove the earlier bare row without teaching the classifier any footer.
+_fm_composer_bare_plain_rule_sandwich() {  # <plain-screen> <row>
+  local plain=$1 row=$2 above below
+  [ "$row" -ge 1 ] || return 1
+  above=$(_fm_composer_screen_row "$((row - 1))" "$plain")
+  below=$(_fm_composer_screen_row "$((row + 1))" "$plain")
+  fm_composer_normalize_trim_var above
+  fm_composer_normalize_trim_var below
+  _fm_composer_pi_separator_row "$above" || return 1
+  _fm_composer_pi_separator_row "$below" || return 1
+  [ "${above//─/ }" = "${below//─/ }" ]
+}
+
+# Drop a later blank separator candidate only when native identity positively
+# attributes the pane to a harness that does not own that shape and an earlier
+# bare composer has its own independent rule-pair proof. Unknown identity does
+# nothing; Pi and Polytoken retain their identity-plus-structure gate.
+_fm_composer_discard_disproved_pi_pair() {  # <plain-screen> <identity>
+  local plain=$1 identity=$2
+  [ -n "$identity" ] && [ "$identity" != probe-absent ] || return 0
+  [ "$FM_COMPOSER_SCAN_PI_PAIR_FOUND" = 1 ] || return 0
+  [ "$FM_COMPOSER_SCAN_PI_GLYPH_ROW" -lt 0 ] || return 0
+  _fm_composer_bare_plain_rule_sandwich "$plain" "$FM_COMPOSER_SCAN_BARE_ROW" || return 0
+  case "${identity%%$'\t'*}" in
+    pi|polytoken) ;;
+    *)
+      FM_COMPOSER_SCAN_PI_PAIR_FOUND=0
+      FM_COMPOSER_SCAN_PI_LAST_SEPARATOR=-1
+      ;;
+  esac
+}
+
 _fm_composer_select_cursorless() {
   local plain=$1 generic=-1 next boundary raw trimmed glyph bare footer=0
   FM_COMPOSER_SELECTED_KIND=
@@ -1954,8 +1988,8 @@ _fm_composer_select_cursorless() {
   [ -n "$FM_COMPOSER_SELECTED_KIND" ]
 }
 
-fm_composer_extract_selected_content() {  # <caps> <screen>
-  local caps=$1 screen=$2 styled=0 kv plain row raw content glyph joined='' footer_re prompt_row=-1
+fm_composer_extract_selected_content() {  # <caps> <screen> [identity]
+  local caps=$1 screen=$2 identity=${3:-} styled=0 kv plain row raw content glyph joined='' footer_re prompt_row=-1
   local leading_blank=1 placeholder_position=0 prompt_is_shell=0 cwd_start
   footer_re=${FM_COMPOSER_LEFTBAR_FOOTER_RE:-$FM_COMPOSER_LEFTBAR_FOOTER_RE_DEFAULT}
   while IFS= read -r kv; do
@@ -1965,6 +1999,7 @@ $caps
 EOF
   plain=$(printf '%s\n' "$screen" | fm_composer_strip_ansi)
   _fm_composer_scan_screen "$plain" '' 1
+  _fm_composer_discard_disproved_pi_pair "$plain" "$identity"
   _fm_composer_select_cursorless "$plain" || return 1
   row=$FM_COMPOSER_SELECTED_FIRST
   cwd_start=-1
@@ -2142,6 +2177,9 @@ EOF
   fi
   plain=$(printf '%s\n' "$screen" | fm_composer_strip_ansi)
   _fm_composer_scan_screen "$plain" "$cy" '' "$cortex_proven"
+  # Native identity may disprove a later blank pair as this harness's composer;
+  # the shared helper keeps an independently enclosed bare composer in that case.
+  [ "$has_identity" != 1 ] || _fm_composer_discard_disproved_pi_pair "$plain" "$identity"
   # The lazy Cortex identity pass: only a caller that asked for it
   # (cortex=ask), has not yet supplied an identity, and sees a titled rounded
   # glyph box as its selected shape needs the probe; every other read keeps

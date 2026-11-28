@@ -4268,6 +4268,21 @@ test_composer_state_claude_unbordered_prompt_is_pending() {
   pass "fm_backend_herdr_composer_state: a real-claude unbordered '❯ <text>' prompt row reads pending"
 }
 
+test_composer_state_claude_ruled_footer_does_not_hide_prompt() {
+  local dir log resp fb out fixture
+  dir="$TMP_ROOT/composer-claude-ruled-footer"; mkdir -p "$dir/responses"; log="$dir/log"; resp="$dir/responses"; : > "$log"
+  fixture=$'completed output\n────────────────────────────────\n❯\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n'
+  printf '%s' "$fixture" > "$resp/1.out"
+  printf '{"result":{"agent":{"agent":"claude","agent_status":"done"}}}\n' > "$resp/2.out"
+  printf '%s' "$fixture" > "$resp/3.out"
+  fb=$(make_herdr_fakebin "$dir")
+  out=$( PATH="$fb:$PATH" FM_HERDR_LOG="$log" FM_HERDR_RESPONSES="$resp" \
+    bash -c '. "$0/bin/backends/herdr.sh"; identity=$(printf "claude\tdone"); printf "%s\n" "$(fm_backend_herdr_composer_state default:w1:p2)"; printf "[%s]" "$(fm_backend_herdr_composer_content default:w1:p2 "$identity")"' "$ROOT" )
+  [ "$out" = $'empty\n[]' ] \
+    || fail "Claude identity must keep the independently ruled prompt above a ruled footer, got '$out'"
+  pass "fm_backend_herdr_composer_state/content: a ruled custom footer cannot hide Claude's empty prompt"
+}
+
 # The exact incident shape: a bordered decorative box (claude's own startup
 # welcome banner) is STILL in the capture window, sitting ABOVE the live,
 # unbordered "❯" prompt. Before the fix, the bordered branch was the ONLY one
@@ -6171,6 +6186,7 @@ test_composer_state_pi_incomplete_separator_below_stale_generic_is_unknown
 test_composer_state_pi_separator_requires_safe_native_identity
 test_composer_state_claude_unbordered_prompt_is_empty
 test_composer_state_claude_unbordered_prompt_is_pending
+test_composer_state_claude_ruled_footer_does_not_hide_prompt
 test_composer_state_bare_prompt_below_stale_bordered_banner_wins
 test_composer_state_claude_dim_prompt_suggestion_ghost_is_empty
 test_composer_state_claude_dim_ghost_row_with_real_text_is_pending

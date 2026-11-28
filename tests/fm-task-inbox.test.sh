@@ -410,6 +410,27 @@ test_ring_submits_its_own_stuck_doorbell() {
   pass "inbox: the ring submits its own stuck doorbell, skips other pending text, and retries a lost Enter once on both paths"
 }
 
+test_herdr_stuck_doorbell_uses_native_identity_through_ruled_footer() {
+  local dir state rec doorbell fixture
+  dir="$TMP_ROOT/ring-herdr-ruled-footer"
+  state="$dir/state"
+  mkdir -p "$state"
+  rec=$(inbox_lib "$state" fm_task_inbox_write "$state" t1 "please continue")
+  doorbell=$(inbox_lib "$state" fm_task_inbox_doorbell_line "$rec")
+  fixture="$dir/capture"
+  printf 'completed output\n────────────────────────────────\n❯ %s\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n' "$doorbell" > "$fixture"
+  FM_STATE_OVERRIDE="$state" FM_FAKE_CAPTURE="$fixture" FM_EXPECTED="$doorbell" bash -c '
+    . "$1"
+    . "$2"
+    fm_backend_source() { return 0; }
+    fm_backend_capture() { cat "$FM_FAKE_CAPTURE"; }
+    fm_backend_herdr_composer_identity() { printf "claude\tdone"; }
+    fm_task_inbox_composer_holds herdr lab:w1:p2 "$FM_EXPECTED"
+  ' _ "$ROOT/bin/fm-task-inbox-lib.sh" "$ROOT/bin/fm-composer-lib.sh" \
+    || fail "Herdr native identity did not recover the stuck doorbell above the ruled footer"
+  pass "inbox: Herdr native identity finds its own stuck doorbell above a ruled custom footer"
+}
+
 test_idempotent_write_dedups_exact_body() {
   local state r1 r2 r3 r4 count text
   state="$TMP_ROOT/idem/state"; mkdir -p "$state"
@@ -1198,6 +1219,7 @@ test_doorbell_is_a_shell_noop
 test_doorbell_rejects_terminal_controls
 test_ring_skips_dead_agent
 test_ring_submits_its_own_stuck_doorbell
+test_herdr_stuck_doorbell_uses_native_identity_through_ruled_footer
 test_idempotent_write_dedups_exact_body
 test_idempotent_write_follows_concurrent_ack
 test_handled_mv_dedups_by_sequence
