@@ -1,0 +1,19 @@
+baseline_exit=1
+baseline_visible_error=error: outcome index migration could not be completed safely
+target_exit=0
+history_sha256_before=145b659ef33b6ae69b6431e843bcc4d721c0c54c69712c97a8403b31637bb559
+history_sha256_after=145b659ef33b6ae69b6431e843bcc4d721c0c54c69712c97a8403b31637bb559
+ready_marker=2
+read_cursor=2
+processed_marker=1
+safe_index=fm-branch-outcome-index-v1	2	0	-
+legacy_index_count=0
+history_lookup=
+{"seq":1,"epoch":1795885320,"task":"Legacy Client / Work","wake":"","verdict":"captain","summary":"historical report retained"}
+{"seq":2,"epoch":1795885370,"task":"current-task","wake":"","verdict":"captain","summary":"awaiting captain acknowledgement after refresh"}
+still_unprocessed=
+{"seq":2,"epoch":1795885370,"task":"current-task","wake":"","verdict":"captain","summary":"awaiting captain acknowledgement after refresh","recordedAgo":"0m"}
+malformed_store_exit=1
+malformed_store_error=error: refusing processed initialization because the outcome store is malformed or non-sequential
+malformed_history_unchanged=true
+malformed_ready_marker_absent=true
