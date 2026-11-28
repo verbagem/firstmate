@@ -32,9 +32,11 @@
 #               anchors shape selection: the shape containing the cursor is the
 #               composer. Without it, the bottom-most shape wins.
 #   identity=1  a native agent identity/state probe exists (herdr `agent get`;
-#               the tmux pi foreground-process probe). Identity is what makes
-#               Pi's blank separated composer provable; with identity=0 that
-#               shape stays `unknown`.
+#               the tmux pi foreground-process probe). Identity makes Pi's
+#               blank separated composer provable and lets positive Claude
+#               identity disprove a lower blank pair when an earlier bare
+#               composer has independent rule-pair proof. With identity=0 the
+#               blank separated shape stays `unknown`.
 #   cortex=1    the caller proved the pane's foreground process is Cortex Code
 #               (tmux exact process name, herdr native agent probe). Opt-in:
 #               only then is a TITLED rounded top rule tolerated as a
@@ -89,6 +91,10 @@
 #                different, self-proving thing: real claude 2.x draws exactly
 #                that (`─` rule, `❯`+NBSP, `─` rule), so the glyph inside the
 #                pair carries the shape and no identity is needed.
+#                A glyph-free pair below an earlier bare composer remains the
+#                selected candidate for every identity except Claude. Positive
+#                Claude identity discards it only when matching adjacent rules
+#                independently enclose that earlier composer and its wraps.
 #
 # THE COMPOSER FOOTER ZONE (task firstmate-doorbell-vals-pending-p1): a
 # harness draws its own furniture BELOW the composer - a user statusLine, a
@@ -821,8 +827,8 @@ fm_composer_classify_content() {  # <bordered> <content> [idle_re] [idle_case] [
 # `need-identity` by running their identity probe once and re-calling with
 # either its result or `probe-absent`; the sentinel never escapes an adapter.
 # Identity stays a lazy second pass: an adapter probes only on `need-identity`
-# or, on tmux, to recheck an `unknown` read for Command Code, so a definite
-# non-pi read never pays for the probe.
+# or, on tmux, to recheck an `unknown` read for Command Code, so a read with no
+# identity-sensitive candidate never pays for the probe.
 #
 # Consumers that can overwrite input or confirm delivery must accept only the
 # exact positive proof they require (`empty`), so unrecognized future verdicts
@@ -849,8 +855,7 @@ _fm_composer_pi_separator_row() {  # <trimmed-row>
 #
 # This is deliberately NOT a relaxation of _fm_composer_pi_separator_row, and
 # the two must not be merged: that predicate also feeds the pi identity
-# conjunction, so it stays strictly dashes-only. This one has the single
-# consumer _fm_composer_bare_rule_sandwich.
+# conjunction, so it stays strictly dashes-only.
 #
 # The row must OPEN with the same 8-column dash run the strict separator
 # requires. Width is proven by comparing canonical space strings, never by
@@ -1840,6 +1845,50 @@ _fm_composer_bare_rule_sandwich() {  # <plain-screen> <row>
   _fm_composer_titled_rule_row "$above" "${below//─/ }"
 }
 
+# A ruled variant used only after native identity disproves the later blank
+# separator pair as this harness's composer. An adjacent top rule, a closing
+# rule after any contiguous wrapped input, and matching widths prove the earlier
+# bare row.
+_fm_composer_bare_adjacent_rule_sandwich() {  # <plain-screen> <row>
+  local plain=$1 row=$2 above below close
+  [ "$row" -ge 1 ] || return 1
+  above=$(_fm_composer_screen_row "$((row - 1))" "$plain")
+  fm_composer_normalize_trim_var above
+  close=$((row + 1))
+  while [ "$close" -lt "$FM_COMPOSER_SCAN_PI_OPEN" ]; do
+    below=$(_fm_composer_screen_row "$close" "$plain")
+    fm_composer_normalize_trim_var below
+    _fm_composer_pi_separator_row "$below" && break
+    close=$((close + 1))
+  done
+  [ "$close" -lt "$FM_COMPOSER_SCAN_PI_OPEN" ] || return 1
+  if [ "$close" -gt "$((row + 1))" ]; then
+    _fm_composer_wrap_region_ok "$plain" "$row" "$((close - 1))" || return 1
+  fi
+  below=$(_fm_composer_screen_row "$close" "$plain")
+  fm_composer_normalize_trim_var below
+  _fm_composer_pi_separator_row "$below" || return 1
+  if _fm_composer_pi_separator_row "$above"; then
+    [ "${above//─/ }" = "${below//─/ }" ]
+  else
+    _fm_composer_titled_rule_row "$above" "${below//─/ }"
+  fi
+}
+
+# Drop a later blank separator candidate only when native identity positively
+# attributes the pane to Claude and an earlier bare composer has its own
+# independent rule-pair proof. Every other identity retains the separated-pair
+# behavior.
+_fm_composer_discard_disproved_pi_pair() {  # <plain-screen> <identity>
+  local plain=$1 identity=$2
+  [ "${identity%%$'\t'*}" = claude ] || return 0
+  [ "$FM_COMPOSER_SCAN_PI_PAIR_FOUND" = 1 ] || return 0
+  [ "$FM_COMPOSER_SCAN_PI_GLYPH_ROW" -lt 0 ] || return 0
+  _fm_composer_bare_adjacent_rule_sandwich "$plain" "$FM_COMPOSER_SCAN_BARE_ROW" || return 0
+  FM_COMPOSER_SCAN_PI_PAIR_FOUND=0
+  FM_COMPOSER_SCAN_PI_LAST_SEPARATOR=-1
+}
+
 _fm_composer_select_cursorless() {
   local plain=$1 generic=-1 next boundary raw trimmed glyph bare footer=0
   FM_COMPOSER_SELECTED_KIND=
@@ -1954,8 +2003,8 @@ _fm_composer_select_cursorless() {
   [ -n "$FM_COMPOSER_SELECTED_KIND" ]
 }
 
-fm_composer_extract_selected_content() {  # <caps> <screen>
-  local caps=$1 screen=$2 styled=0 kv plain row raw content glyph joined='' footer_re prompt_row=-1
+fm_composer_extract_selected_content() {  # <caps> <screen> [identity]
+  local caps=$1 screen=$2 identity=${3:-} styled=0 kv plain row raw content glyph joined='' footer_re prompt_row=-1
   local leading_blank=1 placeholder_position=0 prompt_is_shell=0 cwd_start
   footer_re=${FM_COMPOSER_LEFTBAR_FOOTER_RE:-$FM_COMPOSER_LEFTBAR_FOOTER_RE_DEFAULT}
   while IFS= read -r kv; do
@@ -1965,6 +2014,7 @@ $caps
 EOF
   plain=$(printf '%s\n' "$screen" | fm_composer_strip_ansi)
   _fm_composer_scan_screen "$plain" '' 1
+  _fm_composer_discard_disproved_pi_pair "$plain" "$identity"
   _fm_composer_select_cursorless "$plain" || return 1
   row=$FM_COMPOSER_SELECTED_FIRST
   cwd_start=-1
@@ -2142,6 +2192,9 @@ EOF
   fi
   plain=$(printf '%s\n' "$screen" | fm_composer_strip_ansi)
   _fm_composer_scan_screen "$plain" "$cy" '' "$cortex_proven"
+  # Native identity may disprove a later blank pair as this harness's composer;
+  # the shared helper keeps an independently enclosed bare composer in that case.
+  [ "$has_identity" != 1 ] || _fm_composer_discard_disproved_pi_pair "$plain" "$identity"
   # The lazy Cortex identity pass: only a caller that asked for it
   # (cortex=ask), has not yet supplied an identity, and sees a titled rounded
   # glyph box as its selected shape needs the probe; every other read keeps

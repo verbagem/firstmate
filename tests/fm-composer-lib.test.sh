@@ -208,7 +208,7 @@ test_matrix_claude_named_session_titled_rule() {
   # A multiword session name renders the same way, at the same width.
   multi='────────────────── Andrew Chen ─'
   assert_screen "multiword named claude idle on herdr" empty "$CAPS_STYLED" \
-    "${idle/"$titled"/"$multi"}" '' "$claude_idle"
+    "${idle/$titled/$multi}" '' "$claude_idle"
   assert_screen "multiword named claude typed on herdr" pending "$CAPS_STYLED" \
     "transcript line"$'\n'"$multi"$'\n'"❯ fix the login bug"$'\n'"$rule" '' "$claude_idle"
   # Claude's prompt suggestion is dim ghost text, not input.
@@ -1678,6 +1678,63 @@ test_quoted_exit_picker_text_is_not_a_dialog() {
   pass "picker text quoted above a normal composer is not read as a live picker"
 }
 
+test_claude_footer_separator_pair_does_not_hide_composer() {
+  # A long custom footer may contain its own two solid rules around a quota
+  # row. The bottom-most-pair rule sees that footer as a possible Pi composer,
+  # but Claude's native identity disproves it; the independently enclosed `❯`
+  # row above remains the composer. No footer wording is part of the proof.
+  local plain titled top empty pending wrapped caps claude_done identity want label out
+  local wrapped_head wrapped_tail doorbell
+  caps=$'styled=1\ncursor=0\nidentity=1\nrows=10'
+  claude_done=$(printf 'claude\tdone')
+  plain='────────────────────────────────'
+  titled='─────────────────────── Andrew ─'
+  # shellcheck disable=SC2016 # The doorbell fixture intentionally contains a literal variable reference.
+  wrapped_head=': Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your '\''liveworker.inbox'\'''
+  wrapped_tail='steering inbox, read and act on each in numeric order, then mv each into its handled/.'
+  doorbell="$wrapped_head $wrapped_tail"
+  for top in "$plain" "$titled"; do
+    empty="completed output"$'\n'"$top"$'\n❯\n'"$plain"$'\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'
+    pending=${empty/$'❯\n'/$'❯ queued follow-up\n'}
+    wrapped=${empty/$'❯\n'/"❯ $wrapped_head"$'\n'"  $wrapped_tail"$'\n'}
+
+    out=$(fm_composer_classify_screen "$caps" "$empty")
+    [ "$out" = need-identity ] \
+      || fail "a blank lower pair without identity must still defer, got '$out'"
+    assert_screen "Claude empty composer above a ruled custom footer" empty \
+      "$caps" "$empty" '' "$claude_done"
+    assert_screen "Claude queued input above a ruled custom footer" pending \
+      "$caps" "$pending" '' "$claude_done"
+    out=$(fm_composer_extract_selected_content "$caps" "$empty" "$claude_done")
+    [ -z "$out" ] || fail "the empty Claude composer must extract no footer text, got '$out'"
+    out=$(fm_composer_extract_selected_content "$caps" "$pending" "$claude_done")
+    [ "$out" = 'queued follow-up' ] \
+      || fail "the queued Claude composer must extract its text, got '$out'"
+    assert_screen "Claude wrapped input above a ruled custom footer" pending \
+      "$caps" "$wrapped" '' "$claude_done"
+    out=$(fm_composer_extract_selected_content "$caps" "$wrapped" "$claude_done")
+    [ "$out" = "$doorbell" ] \
+      || fail "the wrapped Claude composer must extract its full text, got '$out'"
+  done
+
+  empty="completed output"$'\n'"$plain"$'\n❯\n'"$plain"$'\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'
+  while IFS='|' read -r label identity want; do
+    assert_screen "$label keeps the lower separated pair" "$want" \
+      "$caps" "$empty" '' "$identity"
+    out=$(fm_composer_extract_selected_content "$caps" "$empty" "$identity")
+    [ "$out" = 'quota cells' ] \
+      || fail "$label must not redirect extraction to Claude's earlier prompt, got '$out'"
+  done <<EOF
+Pi|$(printf 'pi\tidle')|pending
+Polytoken|$(printf 'polytoken\tidle')|pending
+empty agent|$(printf '\tdone')|unknown
+unknown agent|$(printf 'future-agent\tdone')|unknown
+absent identity|probe-absent|unknown
+EOF
+  pass "matrix: only native Claude rejects a lower footer pair after plain or titled composer proof"
+}
+
+test_claude_footer_separator_pair_does_not_hide_composer
 test_background_exit_picker_stays_pending_and_blocks_retry
 test_dialog_heading_and_footer_must_be_the_recorded_lines
 test_dialog_note_skips_the_match_when_no_sink_is_set
