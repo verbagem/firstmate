@@ -1683,28 +1683,44 @@ test_claude_footer_separator_pair_does_not_hide_composer() {
   # row. The bottom-most-pair rule sees that footer as a possible Pi composer,
   # but Claude's native identity disproves it; the independently enclosed `❯`
   # row above remains the composer. No footer wording is part of the proof.
-  local empty pending caps claude_done pi_idle out
+  local plain titled top empty pending caps claude_done identity want label out
   caps=$'styled=1\ncursor=0\nidentity=1\nrows=10'
   claude_done=$(printf 'claude\tdone')
-  pi_idle=$(printf 'pi\tidle')
-  empty=$'completed output\n────────────────────────────────\n❯\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'
-  pending=${empty/$'❯\n'/$'❯ queued follow-up\n'}
+  plain='────────────────────────────────'
+  titled='─────────────────────── Andrew ─'
+  for top in "$plain" "$titled"; do
+    empty="completed output"$'\n'"$top"$'\n❯\n'"$plain"$'\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'
+    pending=${empty/$'❯\n'/$'❯ queued follow-up\n'}
 
-  out=$(fm_composer_classify_screen "$caps" "$empty")
-  [ "$out" = need-identity ] \
-    || fail "a blank lower pair without identity must still defer, got '$out'"
-  assert_screen "Claude empty composer above a ruled custom footer" empty \
-    "$caps" "$empty" '' "$claude_done"
-  assert_screen "Claude queued input above a ruled custom footer" pending \
-    "$caps" "$pending" '' "$claude_done"
-  out=$(fm_composer_extract_selected_content "$caps" "$empty" "$claude_done")
-  [ -z "$out" ] || fail "the empty Claude composer must extract no footer text, got '$out'"
-  out=$(fm_composer_extract_selected_content "$caps" "$pending" "$claude_done")
-  [ "$out" = 'queued follow-up' ] \
-    || fail "the queued Claude composer must extract its text, got '$out'"
-  assert_screen "a real Pi lower pair keeps its typed content" pending \
-    "$caps" "$empty" '' "$pi_idle"
-  pass "matrix: native Claude identity rejects a footer's separator pair without weakening pending or unknown safeguards"
+    out=$(fm_composer_classify_screen "$caps" "$empty")
+    [ "$out" = need-identity ] \
+      || fail "a blank lower pair without identity must still defer, got '$out'"
+    assert_screen "Claude empty composer above a ruled custom footer" empty \
+      "$caps" "$empty" '' "$claude_done"
+    assert_screen "Claude queued input above a ruled custom footer" pending \
+      "$caps" "$pending" '' "$claude_done"
+    out=$(fm_composer_extract_selected_content "$caps" "$empty" "$claude_done")
+    [ -z "$out" ] || fail "the empty Claude composer must extract no footer text, got '$out'"
+    out=$(fm_composer_extract_selected_content "$caps" "$pending" "$claude_done")
+    [ "$out" = 'queued follow-up' ] \
+      || fail "the queued Claude composer must extract its text, got '$out'"
+  done
+
+  empty="completed output"$'\n'"$plain"$'\n❯\n'"$plain"$'\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────'
+  while IFS='|' read -r label identity want; do
+    assert_screen "$label keeps the lower separated pair" "$want" \
+      "$caps" "$empty" '' "$identity"
+    out=$(fm_composer_extract_selected_content "$caps" "$empty" "$identity")
+    [ "$out" = 'quota cells' ] \
+      || fail "$label must not redirect extraction to Claude's earlier prompt, got '$out'"
+  done <<EOF
+Pi|$(printf 'pi\tidle')|pending
+Polytoken|$(printf 'polytoken\tidle')|pending
+empty agent|$(printf '\tdone')|unknown
+unknown agent|$(printf 'future-agent\tdone')|unknown
+absent identity|probe-absent|unknown
+EOF
+  pass "matrix: only native Claude rejects a lower footer pair after plain or titled composer proof"
 }
 
 test_claude_footer_separator_pair_does_not_hide_composer

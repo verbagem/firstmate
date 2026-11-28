@@ -418,7 +418,7 @@ test_herdr_stuck_doorbell_uses_native_identity_through_ruled_footer() {
   rec=$(inbox_lib "$state" fm_task_inbox_write "$state" t1 "please continue")
   doorbell=$(inbox_lib "$state" fm_task_inbox_doorbell_line "$rec")
   fixture="$dir/capture"
-  printf 'completed output\n────────────────────────────────\n❯ %s\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n' "$doorbell" > "$fixture"
+  printf 'completed output\n─────────────────────── Andrew ─\n❯ %s\n────────────────────────────────\n  CUSTOM STATUS\n  ────────────────────────\n  quota cells\n  ────────────────────────\n' "$doorbell" > "$fixture"
   FM_STATE_OVERRIDE="$state" FM_FAKE_CAPTURE="$fixture" FM_EXPECTED="$doorbell" bash -c '
     . "$1"
     . "$2"

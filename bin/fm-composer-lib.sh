@@ -849,8 +849,7 @@ _fm_composer_pi_separator_row() {  # <trimmed-row>
 #
 # This is deliberately NOT a relaxation of _fm_composer_pi_separator_row, and
 # the two must not be merged: that predicate also feeds the pi identity
-# conjunction, so it stays strictly dashes-only. This one has the single
-# consumer _fm_composer_bare_rule_sandwich.
+# conjunction, so it stays strictly dashes-only.
 #
 # The row must OPEN with the same 8-column dash run the strict separator
 # requires. Width is proven by comparing canonical space strings, never by
@@ -1840,38 +1839,36 @@ _fm_composer_bare_rule_sandwich() {  # <plain-screen> <row>
   _fm_composer_titled_rule_row "$above" "${below//─/ }"
 }
 
-# A plain-rule variant used only after native identity disproves the later
-# blank separator pair as this harness's composer. Both adjacent equal-width
-# rules prove the earlier bare row without teaching the classifier any footer.
-_fm_composer_bare_plain_rule_sandwich() {  # <plain-screen> <row>
+# An adjacent-rule variant used only after native identity disproves the later
+# blank separator pair as this harness's composer. Equal-width plain rules or a
+# width-proven titled top rule prove the earlier bare row.
+_fm_composer_bare_adjacent_rule_sandwich() {  # <plain-screen> <row>
   local plain=$1 row=$2 above below
   [ "$row" -ge 1 ] || return 1
   above=$(_fm_composer_screen_row "$((row - 1))" "$plain")
   below=$(_fm_composer_screen_row "$((row + 1))" "$plain")
   fm_composer_normalize_trim_var above
   fm_composer_normalize_trim_var below
-  _fm_composer_pi_separator_row "$above" || return 1
   _fm_composer_pi_separator_row "$below" || return 1
-  [ "${above//─/ }" = "${below//─/ }" ]
+  if _fm_composer_pi_separator_row "$above"; then
+    [ "${above//─/ }" = "${below//─/ }" ]
+  else
+    _fm_composer_titled_rule_row "$above" "${below//─/ }"
+  fi
 }
 
 # Drop a later blank separator candidate only when native identity positively
-# attributes the pane to a harness that does not own that shape and an earlier
-# bare composer has its own independent rule-pair proof. Unknown identity does
-# nothing; Pi and Polytoken retain their identity-plus-structure gate.
+# attributes the pane to Claude and an earlier bare composer has its own
+# independent rule-pair proof. Every other identity retains the separated-pair
+# behavior.
 _fm_composer_discard_disproved_pi_pair() {  # <plain-screen> <identity>
   local plain=$1 identity=$2
-  [ -n "$identity" ] && [ "$identity" != probe-absent ] || return 0
+  [ "${identity%%$'\t'*}" = claude ] || return 0
   [ "$FM_COMPOSER_SCAN_PI_PAIR_FOUND" = 1 ] || return 0
   [ "$FM_COMPOSER_SCAN_PI_GLYPH_ROW" -lt 0 ] || return 0
-  _fm_composer_bare_plain_rule_sandwich "$plain" "$FM_COMPOSER_SCAN_BARE_ROW" || return 0
-  case "${identity%%$'\t'*}" in
-    pi|polytoken) ;;
-    *)
-      FM_COMPOSER_SCAN_PI_PAIR_FOUND=0
-      FM_COMPOSER_SCAN_PI_LAST_SEPARATOR=-1
-      ;;
-  esac
+  _fm_composer_bare_adjacent_rule_sandwich "$plain" "$FM_COMPOSER_SCAN_BARE_ROW" || return 0
+  FM_COMPOSER_SCAN_PI_PAIR_FOUND=0
+  FM_COMPOSER_SCAN_PI_LAST_SEPARATOR=-1
 }
 
 _fm_composer_select_cursorless() {
