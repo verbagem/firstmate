@@ -336,6 +336,33 @@ test_missing_index_self_heals_on_first_drain() {
   pass "a missing outcome index self-heals on the first drain and suppresses its handled status"
 }
 
+test_legacy_display_labels_do_not_block_index_rebuild() {
+  local dir state before after
+  dir=$(make_case index-selfheal-legacy-label)
+  state="$dir/state"
+
+  printf '%s\n' \
+    '{"seq":1,"epoch":1,"task":"legacy/display label","wake":"","verdict":"captain","summary":"historical label"}' \
+    '{"seq":2,"epoch":2,"task":"live-task","wake":"","verdict":"routine","summary":"current task"}' \
+    > "$state/branch-outcomes.jsonl"
+  printf '2\n' > "$state/.branch-outcomes-cursor"
+  printf '1\n' > "$state/.branch-outcomes-processed"
+  before=$(cksum "$state/branch-outcomes.jsonl")
+
+  FM_STATE_OVERRIDE="$state" "$OUTCOMES" processed-init \
+    || fail "legacy display label blocked outcome-index initialization"
+  after=$(cksum "$state/branch-outcomes.jsonl")
+  [ "$before" = "$after" ] || fail "outcome-index initialization rewrote history"
+  [ "$(cat "$state/.branch-outcome-index-ready")" = 2 ] \
+    || fail "legacy display label prevented the ready marker from reaching the store tail"
+  [ "$(cat "$state/.live-task.branch-outcome-index")" = "$(printf 'fm-branch-outcome-index-v1\t2\t0\t-')" ] \
+    || fail "legacy display label prevented the live task index from being rebuilt exactly"
+  [ "$(cat "$state/.branch-outcomes-cursor")" = 2 ] \
+    && [ "$(cat "$state/.branch-outcomes-processed")" = 1 ] \
+    || fail "outcome-index initialization changed acknowledgement bounds"
+  pass "legacy display labels stay in history without blocking safe task indexes"
+}
+
 test_uncovered_event_surfaces_on_first_drain_without_index() {
   local dir state out body
   dir=$(make_case index-selfheal-uncovered)
@@ -524,6 +551,7 @@ test_output_failure_does_not_commit_the_backstop_receipt
 test_receipt_commit_failure_repeats_the_already_presented_backstop
 test_rejected_decision_line_surfaces_once_through_backstop
 test_missing_index_self_heals_on_first_drain
+test_legacy_display_labels_do_not_block_index_rebuild
 test_uncovered_event_surfaces_on_first_drain_without_index
 test_malformed_outcome_store_fails_closed_without_pi_advice
 test_held_lock_mode_rejects_an_unlocked_caller

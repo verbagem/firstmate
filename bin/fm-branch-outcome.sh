@@ -325,6 +325,8 @@ rebuild_outcome_indexes() {
   ' "$STORE") || return 1
   while IFS=$(printf '\t') read -r task seq epoch endpoint ident; do
     [ -n "$task" ] || continue
+    # Legacy display labels have no safe bounded index path; preserve their authoritative rows and skip the cache.
+    outcome_index_path "$task" >/dev/null || continue
     if [ -z "$endpoint" ] || [ -z "$ident" ]; then
       f="$STATE/$task.status"
       endpoint=0
