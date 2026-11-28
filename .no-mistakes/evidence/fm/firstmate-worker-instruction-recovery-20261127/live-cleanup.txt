@@ -1,0 +1,2 @@
+lab_teardown=confirmed
+transient_worktree_data=removed

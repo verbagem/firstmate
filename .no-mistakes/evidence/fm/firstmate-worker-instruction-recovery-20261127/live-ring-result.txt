@@ -1,0 +1,3 @@
+ring_rc=0
+record_state=handled
+{"id":"cli:agent:get","result":{"agent":{"agent":"claude","agent_session":{"agent":"claude","kind":"id","source":"herdr:claude","value":"e617cba2-ac54-4f44-8147-394c6cda9e84"},"agent_status":"working","cwd":"/Users/temp/.no-mistakes/worktrees/acee6d463bcf/01M8GFKVYAA2XNKDGR03QX3151","focused":false,"foreground_cwd":"/Users/temp/.no-mistakes/worktrees/acee6d463bcf/01M8GFKVYAA2XNKDGR03QX3151","pane_id":"w3:p1","revision":2,"state_change_seq":3,"tab_id":"w3:t1","terminal_id":"term_661593cb8a4fc3","terminal_title":"◑ Firstmate liveworker.inbox messages","terminal_title_stripped":"Firstmate liveworker.inbox messages","workspace_id":"w3"},"type":"agent_info"}}

@@ -1,0 +1,39 @@
+[0m[38;2;246;193;119m    name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)[0m              
+[0m[38;2;246;193;119m  user ~/.claude/skills/Utilities/SKILL.md[0m                                                   
+[0m[38;2;246;193;119m    description exceeds 1024 characters (2004)[0m                                               
+[0m[38;2;246;193;119m  user ~/.claude/skills/Vitals/SKILL.md[0m                                                      
+[0m[38;2;246;193;119m    name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)[0m              
+[0m[38;2;246;193;119m  user ~/.claude/skills/Webdesign/SKILL.md[0m                                                   
+[0m[38;2;246;193;119m    name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)[0m              
+[0m[38;2;246;193;119m  user ~/.claude/skills/WorldThreatModel/SKILL.md[0m                                            
+[0m[38;2;246;193;119m    name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)[0m              
+[0m[38;2;246;193;119m  user ~/.claude/skills/WriteStory/SKILL.md[0m                                                  
+[0m[38;2;246;193;119m    name contains invalid characters (must be lowercase a-z, 0-9, hyphens only)[0m              
+[0m[38;2;246;193;119m  user ~/.claude/skills/bq-board/SKILL.md[0m                                                    
+[0m[38;2;246;193;119m    description exceeds 1024 characters (1061)[0m                                               
+
+
+[0m[38;2;246;193;119m─────────────────────────────────────────────────────────────────────────────────────────────[0m
+ [0m[1m[38;2;246;193;119mUpdate Available[0m                                                                            
+ [0m[38;2;110;106;134mNew version 1.7.0 is available. Run [0m[38;2;156;207;216mpi update[0m                                               
+ [0m[38;2;110;106;134mChangelog: [0m[38;2;156;207;216mhttps://pi.dev/changelog[0m                                                         
+[0m[38;2;246;193;119m─────────────────────────────────────────────────────────────────────────────────────────────[0m
+
+[0m[38;2;246;193;119m─────────────────────────────────────────────────────────────────────────────────────────────[0m
+ [0m[1m[38;2;246;193;119mPackage Updates Available[0m                                                                   
+ [0m[38;2;110;106;134mPackage updates are available. Run [0m[38;2;156;207;216mpi update --extensions[0m                                   
+ [0m[38;2;110;106;134mPackages:[0m                                                                                   
+ - @gotgenes/pi-permission-system                                                            
+ - pi-web-access                                                                             
+[0m[38;2;246;193;119m─────────────────────────────────────────────────────────────────────────────────────────────[0m
+
+ [0m[38;2;156;207;216m◉ goal[0m[38;2;144;140;170m → [0m[38;2;224;222;244m(none yet)[0m                                                                         
+[0m[38;2;196;167;231m─────────────────────────────────────────────────────────────────────────────────────────────[0m
+[0m[7m [0m                                                                                            
+[0m[38;2;196;167;231m─────────────────────────────────────────────────────────────────────────────────────────────[0m
+ [0m[38;2;156;207;216m◆ BH1VE[0m[38;2;144;140;170m · [0m[1m[38;2;224;222;244mgpt-6.1-sol[0m[38;2;144;140;170m · [0m[38;2;156;207;216mmedium[0m                                                              
+ [0m[38;2;110;106;134m▸ 01M8GFKVYAA2XNKDGR03QX3151[0m[38;2;144;140;170m │ [0m[38;2;110;106;134m◈ [0m[38;2;224;222;244mHEAD[0m                                                       
+ [0m[38;2;156;207;216m⬡ [0m[38;2;45;52;66m⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡[0m[38;2;144;140;170m [0m[38;2;224;222;244m0%[0m[38;2;144;140;170m 0/500.0k[0m                                                          
+ [0m[38;2;144;140;170m↑0 ↓0 │ Codex —[0m                                                                             
+[0m[38;2;144;140;170m~/.no-mistakes/worktrees/acee6d463bcf/01M8GFKVYAA2XNKDGR03QX3151 (detached)[0m
+[0m[38;2;144;140;170m$0.000 (sub) 0.0%/500k (auto)                             (openai-codex) gpt-6.1-sol • medium[0m

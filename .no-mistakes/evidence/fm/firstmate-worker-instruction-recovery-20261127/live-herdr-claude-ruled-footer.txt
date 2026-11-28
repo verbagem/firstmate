@@ -1,0 +1,24 @@
+VERSIONS herdr=herdr 0.9.1 claude=2.1.332 (Claude Code)
+viewer attached to fm-lab-claude-footer-58525-6891 (pid 58878)
+LAB session=fm-lab-claude-footer-58525-6891 pane=w2:p1 viewer=120x40
+EMPTY_SCREEN excerpt:
+
+
+
+
+
+
+                                                                         ◐ medium · /effort
+──────────────────────────────────────────────────────────────────────────────────── Andrew ─
+❯
+─────────────────────────────────────────────────────────────────────────────────────────────
+  ────────────────────────
+  quota cells
+  ────────────────────────
+  ⏵⏵ bypass permissions on (shift+tab to cycle) · ← for agents
+EMPTY_CHECK identity=$'claude\tidle' state=empty content=''
+SUBMIT verdict=empty token=FM_LIVE_FOOTER_58520_21004
+SUBMIT_LANDED occurrences=2
+DRAFT_CHECK state=pending content=captain\ draft\ stays\ protected\ 8136
+REFUSAL_CHECK verdict=send-failed content=captain\ draft\ stays\ protected\ 8136
+TEARDOWN_OK session=fm-lab-claude-footer-58525-6891 lab_home_removed=1

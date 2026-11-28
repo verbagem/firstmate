@@ -1,0 +1,39 @@
+
+ ▐▛███▛█   Claude Code v2.1.332
+▝▜██████▀  Opus 5.5 · Claude Max
+ ▝▝   ▝▝   ~/.no-mistakes/worktrees/acee6d463bcf/01M8GFKVYAA2XNKDGR03QX3151 · /rc
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+─────────────────────────────────────────────────────────────────────────────────────────────
+❯ : Firstmate instruction waiting: list "$FM_TASK_INBOX"/*.msg in your 'liveworker.inbox'
+  steering inbox, read and act on each in numeric order, then mv each into its handled/.
+─────────────────────────────────────────────────────────────────────────────────────────────
+  BH1VE │ 🇺🇸 SANTA ANA, CA  09:09  ☁️ 65°F ──────────────────────────────
+  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+  STATE: HEALTH 56% │ CREATIVITY 50% │ FREEDOM 17% │ RELS 75% │ FIN 33%
+  ········································································
+  ⚡  LOW MEDIUM HIGH XHIGH MAX ULTRA
+  🧠  NEEDS ATTENTION · NO RETRIEVAL EVIDENCE WITHIN 86400000MS FRESHNESS…
+  ────────────────────────────────────────────────────────────────────────
+  BH1VE: 7.40.4 │ ALGO: 8.20.2 │ DEFAULT MODEL: OPUS 5.5
+  HAIKU SONNET OPUS SOL GEMINI GROK FABLE │ MAX FORGE
+  ────────────────────────────────────────────────────────────────────────
+  CONTEXT: ⬢⬢⬢⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡⬡ 6.8%
+  ········································································
+  SKILLS(2.5%), LIFEOS_SYSTEM_PROMPT.md(0.6%), CLAUDE.md(0.4%)
+  | STARTUP LOAD: 3.5% ≈ 35.8K TOK

@@ -1,0 +1,6 @@
+viewer attached to fm-lab-inbox-diagnostic-57930-15301 (pid 58026)
+DOORBELL_LENGTH 174
+DIAGNOSTIC identity=$'claude\tidle' state=unknown holds_rc=1 expected_len=174 actual_len=11
+EXPECTED=:\ Firstmate\ instruction\ waiting:\ list\ \"\$FM_TASK_INBOX\"/\*.msg\ in\ your\ \'liveworker.inbox\'\ steering\ inbox\,\ read\ and\ act\ on\ each\ in\ numeric\ order\,\ then\ mv\ each\ into\ its\ handled/.
+ACTUAL=quota\ cells
+TEARDOWN session=fm-lab-inbox-diagnostic-57930-15301 rc=0
