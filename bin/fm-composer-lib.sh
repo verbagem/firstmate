@@ -32,9 +32,11 @@
 #               anchors shape selection: the shape containing the cursor is the
 #               composer. Without it, the bottom-most shape wins.
 #   identity=1  a native agent identity/state probe exists (herdr `agent get`;
-#               the tmux pi foreground-process probe). Identity is what makes
-#               Pi's blank separated composer provable; with identity=0 that
-#               shape stays `unknown`.
+#               the tmux pi foreground-process probe). Identity makes Pi's
+#               blank separated composer provable and lets positive Claude
+#               identity disprove a lower blank pair when an earlier bare
+#               composer has independent rule-pair proof. With identity=0 the
+#               blank separated shape stays `unknown`.
 #   cortex=1    the caller proved the pane's foreground process is Cortex Code
 #               (tmux exact process name, herdr native agent probe). Opt-in:
 #               only then is a TITLED rounded top rule tolerated as a
@@ -89,6 +91,10 @@
 #                different, self-proving thing: real claude 2.x draws exactly
 #                that (`─` rule, `❯`+NBSP, `─` rule), so the glyph inside the
 #                pair carries the shape and no identity is needed.
+#                A glyph-free pair below an earlier bare composer remains the
+#                selected candidate for every identity except Claude. Positive
+#                Claude identity discards it only when matching adjacent rules
+#                independently enclose that earlier composer and its wraps.
 #
 # THE COMPOSER FOOTER ZONE (task firstmate-doorbell-vals-pending-p1): a
 # harness draws its own furniture BELOW the composer - a user statusLine, a
@@ -821,8 +827,8 @@ fm_composer_classify_content() {  # <bordered> <content> [idle_re] [idle_case] [
 # `need-identity` by running their identity probe once and re-calling with
 # either its result or `probe-absent`; the sentinel never escapes an adapter.
 # Identity stays a lazy second pass: an adapter probes only on `need-identity`
-# or, on tmux, to recheck an `unknown` read for Command Code, so a definite
-# non-pi read never pays for the probe.
+# or, on tmux, to recheck an `unknown` read for Command Code, so a read with no
+# identity-sensitive candidate never pays for the probe.
 #
 # Consumers that can overwrite input or confirm delivery must accept only the
 # exact positive proof they require (`empty`), so unrecognized future verdicts
